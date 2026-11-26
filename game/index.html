@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143c42"><title>Nusa Sky Run · Cendrawasih-7</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ivory:#fff0d2;--amber:#ffd18a;--cyan:#a0e9db;--glass:rgba(11,37,43,.78);font-family:Arial,Helvetica,sans-serif;color:var(--ivory)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#173e46}
+button{font:inherit}
+#view,#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 5px #17333499}
+#hud::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 110px #123a4238;z-index:-1}
+.topbar{position:absolute;top:28px;left:34px;right:34px;display:flex;justify-content:space-between;align-items:flex-start;gap:25px}
+.brand{display:flex;align-items:center;gap:13px}
+.emblem{border:1px solid #f7d3a877;border-radius:50%;width:43px;height:43px;display:grid;place-items:center;font-weight:700;font-size:24px;transform:rotate(-12deg)}
+.brand strong{font-size:16px;letter-spacing:4px}
+.micro,.label{font:10px/1.5 monospace;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}
+.brand .micro{margin-top:3px;font-size:9px}
+.telemetry{display:flex;gap:25px;text-align:right}
+.telemetry b{font:22px/1.1 monospace;display:block;margin-top:3px}
+.mission{position:absolute;top:92px;left:34px;border-left:2px solid var(--amber);padding:3px 0 3px 13px}
+.mission .eyebrow{font:10px monospace;letter-spacing:2px;color:var(--amber)}
+#ring{font:700 29px/1.4 monospace;letter-spacing:2px}
+.mission #objective{font-size:11px;letter-spacing:2px}
+#target-distance{color:var(--amber);font:13px monospace}
+.navigation-hint{font:10px monospace;letter-spacing:1px;margin-top:8px;color:var(--cyan)}
+.compass{position:absolute;left:50%;top:29px;width:320px;transform:translateX(-50%);overflow:hidden;height:43px;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.compass:after{content:"▾";position:absolute;left:calc(50% - 5px);top:16px;color:var(--amber)}
+#compass-track{position:absolute;left:50%;top:0;display:flex;font:11px monospace;color:var(--cyan)}
+#compass-track span{flex:0 0 90px;text-align:center;transform:translateX(-50%);height:22px;border-bottom:1px solid #a0e9db55}
+.side-notes{position:absolute;right:34px;top:92px;text-align:right}
+.side-notes strong{font:10px monospace;letter-spacing:1.3px}
+.side-notes p{font:10px/1.7 monospace;color:var(--cyan);margin:8px 0}
+.warn{color:#ffb181!important}
+.crosshair{position:absolute;left:50%;top:49%;width:25px;height:9px;transform:translate(-50%,-50%);border-left:1px solid #fff4c9a0;border-right:1px solid #fff4c9a0;border-bottom:1px solid #fff4c9a0;opacity:.65}
+.crosshair:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:var(--ivory);left:10px;top:-1px}
+.instruments{position:absolute;left:34px;right:34px;bottom:39px;display:grid;grid-template-columns:180px 1fr 180px;align-items:end;gap:24px}
+.panel{background:linear-gradient(150deg,rgba(22,57,62,.88),rgba(9,32,39,.82));border:1px solid #a1dfc733;border-top:1px solid #b9e8d66b;border-radius:4px;box-shadow:0 8px 32px #092a3c22}
+.map-panel{padding:11px 12px 8px;width:180px}
+.map-panel .label{display:flex;justify-content:space-between;font-size:8px}
+#map{width:154px;height:154px;margin-top:6px;border:1px solid #b8dfb82a;border-radius:50%;opacity:.92}
+.map-foot{font:8px monospace;letter-spacing:1px;color:var(--cyan);margin-top:7px;display:flex;justify-content:space-between}
+.flight-panel{max-width:760px;width:100%;justify-self:center;position:relative;display:flex;align-items:center;justify-content:space-around;padding:18px 12px 13px;gap:8px}
+.instrument{min-width:78px;text-align:center}
+.instrument .label{font-size:8px}
+.readout{font:42px/1.16 monospace;font-weight:500;color:var(--amber);text-shadow:0 0 15px #ffd18a38}
+.unit{font:9px monospace;color:var(--cyan);letter-spacing:1px}
+.horizon{height:104px;width:104px;flex:0 0 104px;border:4px solid #274c50;border-radius:50%;overflow:hidden;position:relative;background:#57929d;box-shadow:0 0 0 1px #c5ddbf55,inset 0 0 13px #142b3d}
+.horizon-roll{position:absolute;inset:-80px;transform-origin:center}
+.horizon-world{position:absolute;inset:0;background:linear-gradient(#60939c 0 50%,#95774c 50% 100%)}
+.horizon-world:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:2px solid #f5e7b5}
+.pitch-lines{position:absolute;top:calc(50% - 21px);left:calc(50% - 18px);width:36px;height:43px;border-block:1px solid #e9e6c5aa}
+.pitch-lines:after{content:"";position:absolute;left:8px;right:8px;top:10px;height:20px;border-block:1px solid #e9e6c5aa}
+.horizon-wings{position:absolute;top:48%;left:15%;right:15%;height:4px;border-inline:24px solid #ffd18a;filter:drop-shadow(0 1px 1px #15282b)}
+.horizon-wings:after{content:"";width:6px;height:6px;border:2px solid #ffd18a;border-radius:50%;position:absolute;left:calc(50% - 3px);top:-1px}
+.horizon:after{content:"▼";position:absolute;top:1px;left:42px;font-size:9px;color:var(--amber)}
+.systems{padding:13px 14px;width:180px}
+.system-row{margin-bottom:12px}
+.system-row:last-child{margin-bottom:0}
+.system-name{display:flex;justify-content:space-between;font:9px monospace;letter-spacing:1px;color:var(--cyan);margin-bottom:5px}
+.system-name b{color:var(--amber);font-weight:400}
+.gauge{height:4px;background:#a3d4c329}
+.gauge i{height:100%;display:block;background:var(--amber);box-shadow:0 0 8px #ffd18a33;transition:width .1s linear}
+#damage-fill{background:#ef8466}
+.footer{position:absolute;bottom:14px;left:34px;right:34px;display:flex;justify-content:space-between;gap:20px;font:8px monospace;letter-spacing:1.1px;color:#daf0d6b3}
+.footer kbd{font:inherit;color:var(--ivory)}
+.flash{position:absolute;top:23%;left:50%;transform:translateX(-50%) translateY(10px);text-align:center;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
+.flash.visible{opacity:1;transform:translateX(-50%)}
+#message{font-size:22px;font-weight:bold;letter-spacing:5px;color:var(--amber)}
+#message-detail{margin-top:9px;font:10px monospace;letter-spacing:1px;color:var(--ivory)}
+#waypoint{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border:1px solid #ffe0a666;rotate:45deg}
+#waypoint-label{position:absolute;left:0;top:22px;font:8px monospace;color:var(--amber);white-space:nowrap;rotate:-45deg;transform-origin:left}
+.screen{position:absolute;inset:0;background:linear-gradient(90deg,#092d3bd9,#153e4338 62%,transparent);display:flex;align-items:center;padding:7%;z-index:3}
+.screen[hidden],[hidden]{display:none!important}
+.screen-content{max-width:580px}
+.eyebrow{font:11px monospace;color:var(--cyan);letter-spacing:3px}
+.screen h1{font-size:clamp(64px,8.5vw,125px);line-height:.87;letter-spacing:-6px;margin:25px 0;font-weight:800;font-style:italic;text-shadow:0 5px 30px #11334444}
+.screen h1 span{display:block;color:var(--amber)}
+.story{font-size:14px;line-height:1.8;max-width:390px;color:#e5ead6}
+.story strong{color:var(--ivory)}
+.start-prompt{display:inline-block;padding:14px 23px;border:1px solid #e8d7a985;background:#f3cd7d13;font:11px monospace;letter-spacing:2px;color:var(--amber);margin:22px 0 19px;cursor:pointer;transition:background .2s}
+.start-prompt:hover,.start-prompt:focus-visible{background:#f3cd7d30;outline:2px solid var(--cyan);outline-offset:4px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px 25px;max-width:435px;font:10px/1.6 monospace;color:#bddbd0}
+.controls b{color:var(--ivory);font-weight:normal}
+.edition{position:absolute;right:36px;bottom:40px;writing-mode:vertical-rl;font:10px monospace;letter-spacing:4px;color:#e3edc9b3}
+.title-mode .mission,.title-mode .instruments,.title-mode .crosshair,.title-mode .side-notes,.title-mode .compass,.title-mode .footer{opacity:0}
+.title-mode .topbar{z-index:4}
+.title-mode .telemetry{display:none}
+.result-screen{background:#0b303ac4;justify-content:center;text-align:center;backdrop-filter:blur(5px)}
+.result-screen h2{font-size:58px;letter-spacing:-2px;margin:20px 0;color:var(--amber)}
+.result-screen p{font-size:13px;line-height:1.8;color:#d6e5d4;max-width:500px}
+#breakdown{width:330px;margin:27px auto;font:12px/2 monospace}
+#breakdown div{display:flex;justify-content:space-between;border-bottom:1px solid #b6dfd326;padding:3px 0}
+#breakdown div:last-child{font-size:18px;color:var(--amber);padding-top:10px;border:0}
+#loading{position:absolute;inset:0;background:#143c42;z-index:20;display:grid;place-items:center;font:14px monospace;color:var(--amber);padding:20px;text-align:center}
+@media(max-width:1000px){.instruments{left:20px;right:20px;grid-template-columns:144px 1fr 145px;gap:12px}
+.map-panel{width:144px}
+#map{width:118px;height:118px}
+.systems{width:145px}
+.readout{font-size:32px}
+.instrument{min-width:55px}
+.horizon{width:82px;height:82px;flex-basis:82px}
+.horizon:after{left:31px}
+.flight-panel{padding-inline:5px}
+.topbar{left:20px;right:20px}
+.mission{left:20px}
+.side-notes{right:20px}
+.compass{width:220px}
+.screen{padding:6%}
+.controls{font-size:9px}
+}
+@media(max-height:650px){.map-panel{padding:7px 12px}
+#map{height:110px;width:110px;margin-left:20px}
+.instruments{bottom:30px}
+.flight-panel{padding-block:10px}
+.screen h1{font-size:76px;margin:17px 0}
+.start-prompt{margin:12px 0}
+.story{line-height:1.55}
+.topbar{top:18px}
+.mission{top:77px}
+.side-notes{top:77px}
+}
+
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="title-mode">
+<div id="view" tabindex="-1" aria-label="Three-dimensional flight view"></div>
+<div id="hud">
+  <header class="topbar"><div class="brand"><div class="emblem">N</div><div><strong>NUSA SKY RUN</strong><div class="micro">ISLAND AIR SERVICE · CENDRAWASIH-7</div></div></div><div class="telemetry"><div><div class="label">FLIGHT TIME</div><b id="timer">00:00</b></div><div><div class="label">SORTIE SCORE</div><b id="score">0000</b></div></div></header>
+  <div class="compass"><div id="compass-track"><span>N</span><span>NE</span><span>E</span><span>SE</span><span>S</span><span>SW</span><span>W</span><span>NW</span><span>N</span><span>NE</span><span>E</span></div></div>
+  <section class="mission"><div class="eyebrow">RING SEQUENCE</div><div id="ring">01 / 08</div><div id="objective">COAST DEPARTURE</div><div class="navigation-hint"><span id="target-distance">1.10 km</span> &nbsp; / &nbsp; <span id="target-bearing">↑ AHEAD 0°</span></div></section>
+  <aside class="side-notes"><strong id="status">FLIGHT SYSTEMS NORMAL</strong><p>DAWN / NUSA ARCHIPELAGO<br>RWY 36 · ELEV 18 M<br>LAND BELOW 162 KM/H</p></aside>
+  <div class="crosshair"></div><div id="waypoint"><span id="waypoint-label"></span></div>
+  <div id="flash-message" class="flash"><div id="message" role="status" aria-live="polite"></div><div id="message-detail"></div></div>
+  <div class="instruments">
+    <div class="panel map-panel"><div class="label"><span>ISLAND CIRCUIT</span><span>N ↑</span></div><canvas id="map" width="200" height="200" aria-label="Island course map"></canvas><div class="map-foot"><span>3.9 KM</span><span>HOME ▏36</span></div></div>
+    <div class="panel flight-panel"><div class="instrument"><div class="label">AIRSPEED</div><div class="readout" id="speed">238</div><div class="unit">KM/H</div></div><div class="instrument"><div class="label">ALTITUDE</div><div class="readout" id="altitude">113</div><div class="unit">M / MSL</div></div><div class="horizon"><div class="horizon-roll" id="horizon-roll"><div class="horizon-world" id="horizon-world"><div class="pitch-lines"></div></div></div><div class="horizon-wings"></div></div><div class="instrument"><div class="label">HEADING</div><div class="readout" id="heading">000</div><div class="unit">DEG / MAG</div></div><div class="instrument"><div class="label">GROUND</div><div class="unit" id="clearance">RAD 95 M</div><div class="unit" style="margin-top:9px;color:var(--amber)">GEAR DOWN</div></div></div>
+    <div class="panel systems"><div class="system-row"><div class="system-name">THROTTLE <b><span id="throttle">64</span>%</b></div><div class="gauge"><i id="throttle-fill" style="width:64%"></i></div></div><div class="system-row"><div class="system-name">FUEL <b><span id="fuel">100</span>%</b></div><div class="gauge"><i id="fuel-fill" style="width:100%"></i></div></div><div class="system-row"><div class="system-name">DAMAGE <b><span id="damage">0</span>%</b></div><div class="gauge"><i id="damage-fill" style="width:0%"></i></div></div></div>
+  </div>
+  <footer class="footer"><span><kbd>WASD / ↑↓←→</kbd> FLY &nbsp; <kbd>SHIFT / CTRL</kbd> POWER &nbsp; <kbd>C</kbd> CAMERA &nbsp; <kbd>P</kbd> PAUSE &nbsp; <kbd>R</kbd> RESTART</span><span id="mute-label">M · SOUND ON</span></footer>
+</div>
+<section id="title-screen" class="screen"><div class="screen-content"><div class="eyebrow">A DAWN FLIGHT ACROSS THE ARCHIPELAGO</div><h1>NUSA<span>SKY RUN</span></h1><p class="story">Eight gates. Three islands. One way home.<br>Take the <strong>Cendrawasih-7</strong> around the smoking peak, then bring her back before the fuel runs dry.</p><button class="start-prompt" type="button">PRESS ENTER OR CLICK TO FLY &nbsp; ↗</button><div class="controls"><span><b>W / ↑ &nbsp; S / ↓</b> &nbsp; climb / descend</span><span><b>A / ← &nbsp; D / →</b> &nbsp; bank to turn</span><span><b>SHIFT / CTRL</b> &nbsp; throttle up / down</span><span><b>MOUSE</b> &nbsp; gentle steering</span><span><b>C</b> camera &nbsp; <b>P</b> pause</span><span><b>R</b> restart &nbsp; <b>M</b> mute</span></div></div><div class="edition">NUSA COAST / 05:42 LOCAL / FLIGHT 007</div></section>
+<section id="pause-screen" class="screen result-screen" hidden><div class="screen-content"><div class="eyebrow">CENDRAWASIH-7 / FLIGHT ON HOLD</div><h2>Take a breath.</h2><p>The islands will wait. Press P to resume your flight.</p><p class="micro">C · CHANGE CAMERA &nbsp; M · MUTE &nbsp; R · NEW SORTIE</p></div></section>
+<section id="result-screen" class="screen result-screen" hidden><div class="screen-content"><div class="eyebrow" id="result-eyebrow"></div><h2 id="result-title"></h2><p id="result-reason"></p><div id="breakdown"><div>RINGS <b id="result-rings">0</b></div><div>LANDING + TIME <b id="result-landing">0</b></div><div>FUEL RESERVE <b id="result-fuel">0</b></div><div>TOTAL <b id="result-total">0</b></div></div><p class="micro">PRESS R FOR A NEW SORTIE</p></div></section>
+<div id="loading">PREPARING CENDRAWASIH-7 / BUILDING THE ISLANDS…</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
